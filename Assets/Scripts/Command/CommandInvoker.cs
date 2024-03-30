@@ -1,11 +1,12 @@
 using Command.Main;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Command.Commands
 {
     public class CommandInvoker
     {
-        private Stack<ICommand> commandRegistry = new Stack<ICommand>();
+        private Stack<ICommand> commandRegistry = new();
 
         public void ProcessCommand(ICommand commandToProcess)
         {
@@ -26,5 +27,11 @@ namespace Command.Commands
         private bool RegistryEmpty() => commandRegistry.Count == 0;
 
         private bool CommandBelongsToActivePlayer() => (commandRegistry.Peek() as UnitCommand).commandData.ActorPlayerID == GameService.Instance.PlayerService.ActivePlayerID;
+
+        public void SetReplayCommandStack()
+        {
+            GameService.Instance.ReplayService.SetCommandStack(commandRegistry);
+            commandRegistry.Clear();
+        }
     }
 }
