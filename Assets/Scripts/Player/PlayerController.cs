@@ -1,5 +1,7 @@
+using Command.Main;
 using System.Collections.Generic;
 using UnityEngine;
+using Command.Commands;
 
 namespace Command.Player
 {
@@ -27,6 +29,12 @@ namespace Command.Player
             {
                 units.Add(new UnitController(this, unitScriptableObjects[i], unitPositions[i]));
             }
+        }
+
+        public void ProcessUnitCommand(UnitCommands unitCommand)
+        {
+            GetUnitByID(unitCommand.commandData.ActorUnitID).ProcessUnitCommand(unitCommand);
+            //GameService.Instance.CommandInvoker.ProcessCommand(unitCommand);
         }
 
         public void StartPlayerTurn()
@@ -78,16 +86,29 @@ namespace Command.Player
 
         public void DestroyAllUnits()
         {
-            units.ForEach(unit => unit.Destroy());
+            units.ForEach(unit => unit.DestroyObject());
             units.Clear();
         }
 
         // TODO:    What is this??
-        public void ResetCurrentActivePlayer()
+
+        public void ResetCurrentActiveUnit()
         {
             units[activeUnitIndex].ResetUnitIndicator();
             activeUnitIndex--;
-            units[activeUnitIndex].StartUnitTurn();
+            while (activeUnitIndex >= 0)
+            {
+                if (!units[activeUnitIndex].IsAlive())
+                {
+                    activeUnitIndex--;
+                }
+                else
+                {
+                    units[activeUnitIndex].StartUnitTurn();
+                    break;
+                }
+            }
         }
+
     }
 }
